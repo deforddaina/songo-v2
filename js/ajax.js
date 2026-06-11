@@ -1,12 +1,13 @@
 // ============ CONFIGURATION ============
 const SERVER_URL = window.location.origin;
-let monRole = null; // "north" ou "south"
+let monRole = null;
 let intervalVerif = null;
 
 // ============ NOUVELLE PARTIE ============
 async function nouveauJeu() {
   try {
-    const response = await fetch(`${SERVER_URL}/songo-v2/api/play.php`, {
+    const response = await fetch(
+      `${SERVER_URL}/songo-v2/api/play.php`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "nouveau" })
@@ -16,16 +17,20 @@ async function nouveauJeu() {
       state = data.state;
       afficher();
       demarrerVerification();
+    } else {
+      alert("Erreur : " + data.error);
     }
   } catch (e) {
     alert("Erreur connexion serveur !");
+    console.error(e);
   }
 }
 
 // ============ ENVOYER UN COUP ============
 async function envoyerCoup(player, pitIndex) {
   try {
-    const response = await fetch(`${SERVER_URL}/songo-v2/api/play.php`, {
+    const response = await fetch(
+      `${SERVER_URL}/songo-v2/api/play.php`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -36,32 +41,14 @@ async function envoyerCoup(player, pitIndex) {
     });
     const data = await response.json();
     if (data.ok) {
-      // Appliquer le coup localement
-      applyMove(state, pitIndex);
-      // Sauvegarder le nouvel état sur le serveur
-      await sauvegarderEtat(state);
+      state = data.state;
       afficher();
     } else {
-      alert(data.error);
+      alert("Erreur : " + data.error);
     }
   } catch (e) {
     alert("Erreur envoi coup !");
-  }
-}
-
-// ============ SAUVEGARDER ETAT ============
-async function sauvegarderEtat(etat) {
-  try {
-    await fetch(`${SERVER_URL}/songo-v2/api/play.php`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "sauvegarder",
-        state: etat
-      })
-    });
-  } catch (e) {
-    console.error("Erreur sauvegarde");
+    console.error(e);
   }
 }
 
@@ -69,26 +56,28 @@ async function sauvegarderEtat(etat) {
 async function verifierEtat() {
   try {
     const response = await fetch(
-      `${SERVER_URL}/songo-v2/api/get_state.php`
-    );
+      `${SERVER_URL}/songo-v2/api/play.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "etat" })
+    });
     const data = await response.json();
-    if (data.ok) {
-      const ancienTour = state.currentPlayer;
-      state = data.state;
-      // Mettre à jour seulement si le tour a changé
-      if (state.currentPlayer !== ancienTour) {
+    if (data.ok && data.state) {
+      const ancienMove = state ? state.moveNumber : -1;
+      // Mettre à jour seulement si un nouveau coup a été joué
+      if (data.state.moveNumber !== ancienMove) {
+        state = data.state;
         afficher();
       }
     }
   } catch (e) {
-    console.error("Erreur vérification état");
+    console.error("Erreur vérification état", e);
   }
 }
 
 // ============ DEMARRER VERIFICATION ============
 function demarrerVerification() {
   if (intervalVerif) clearInterval(intervalVerif);
-  // Interroger le serveur toutes les 2 secondes
   intervalVerif = setInterval(verifierEtat, 2000);
 }
 

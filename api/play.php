@@ -4,6 +4,8 @@ header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST");
 header("Access-Control-Allow-Headers: Content-Type");
 
+require_once __DIR__ . "/moteur.php";
+
 $etatFile = __DIR__ . "/etat.json";
 
 $data = json_decode(file_get_contents("php://input"), true);
@@ -15,7 +17,7 @@ if (!$data) {
 
 $action = $data["action"] ?? "";
 
-// Nouvelle partie
+// ============ NOUVELLE PARTIE ============
 if ($action === "nouveau") {
     $etat = [
         "board" => [
@@ -34,39 +36,67 @@ if ($action === "nouveau") {
     exit;
 }
 
-// Sauvegarder état
-if ($action === "sauvegarder") {
-    $etat = $data["state"] ?? null;
-    if (!$etat) {
-        echo json_encode(["ok" => false, "error" => "État invalide"]);
-        exit;
-    }
-    file_put_contents($etatFile, json_encode($etat));
-    echo json_encode(["ok" => true, "state" => $etat]);
-    exit;
-}
-
-// Jouer un coup
+// ============ JOUER UN COUP ============
 if ($action === "jouer") {
-    $etat = json_decode(file_get_contents($etatFile), true);
+    $etat = json_decode(
+        file_get_contents($etatFile), true
+    );
+
     if (!$etat) {
-        echo json_encode(["ok" => false, "error" => "Aucune partie"]);
+        echo json_encode([
+            "ok" => false,
+            "error" => "Aucune partie en cours"
+        ]);
         exit;
     }
+
     $player = $data["player"] ?? "";
-    $pitIndex = $data["pitIndex"] ?? -1;
+    $pitIndex = intval($data["pitIndex"] ?? -1);
+
+    // Vérifier que c'est le bon joueur
     if ($player !== $etat["currentPlayer"]) {
-        echo json_encode(["ok" => false, "error" => "Pas ton tour"]);
+        echo json_encode([
+            "ok" => false,
+            "error" => "Ce n'est pas ton tour"
+        ]);
         exit;
     }
-    $etat["lastMove"] = [
-        "player" => $player,
-        "pitIndex" => $pitIndex
-    ];
+
+    // Appliquer le coup via le moteur PHP
+    $ok = applyMove($etat, $pitIndex);
+
+    if (!$ok) {
+        echo json_encode([
+            "ok" => false,
+            "error" => "Coup interdit"
+        ]);
+        exit;
+    }
+
+    // Sauvegarder le nouvel état
     file_put_contents($etatFile, json_encode($etat));
     echo json_encode(["ok" => true, "state" => $etat]);
     exit;
 }
 
-echo json_encode(["ok" => false, "error" => "Action inconnue"]);
+// ============ RECUPERER ETAT ============
+if ($action === "etat") {
+    if (!file_exists($etatFile)) {
+        echo json_encode([
+            "ok" => false,
+            "error" => "Aucune partie"
+        ]);
+        exit;
+    }
+    $etat = json_decode(
+        file_get_contents($etatFile), true
+    );
+    echo json_encode(["ok" => true, "state" => $etat]);
+    exit;
+}
+
+echo json_encode([
+    "ok" => false,
+    "error" => "Action inconnue"
+]);
 ?>
