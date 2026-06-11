@@ -1,0 +1,172 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #1a0a00;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+h1 {
+  color: #f5c842;
+  font-size: 2em;
+  margin-bottom: 10px;
+  letter-spacing: 3px;
+}
+
+/* SCORES */
+.scores {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 700px;
+  margin-bottom: 15px;
+}
+
+.score-box {
+  background: #3b1f00;
+  border: 2px solid #f5c842;
+  border-radius: 10px;
+  padding: 10px 25px;
+  text-align: center;
+  color: white;
+}
+
+.score-box .nom {
+  font-size: 0.9em;
+  color: #f5c842;
+}
+
+.score-box .valeur {
+  font-size: 2em;
+  font-weight: bold;
+}
+
+/* PLATEAU */
+.plateau {
+  background: #5c3300;
+  border: 4px solid #f5c842;
+  border-radius: 20px;
+  padding: 20px;
+  width: 100%;
+  max-width: 700px;
+}
+
+.rangee {
+  display: flex;
+  justify-content: space-around;
+  margin: 10px 0;
+}
+
+/* CASES */
+.case {
+  width: 80px;
+  height: 80px;
+  background: #3b1f00;
+  border: 3px solid #c8860a;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.case:hover {
+  background: #6b3d00;
+  border-color: #f5c842;
+  transform: scale(1.05);
+}
+
+.case.active {
+  border-color: #00ff88;
+  background: #004422;
+  box-shadow: 0 0 15px #00ff88;
+}
+
+.case.interdit {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.case .nb-graines {
+  font-size: 1.4em;
+  font-weight: bold;
+  color: white;
+}
+
+.case .index-label {
+  font-size: 0.6em;
+  color: #f5c842;
+}
+
+/* SEPARATEUR */
+.separateur {
+  height: 4px;
+  background: #f5c842;
+  margin: 5px 0;
+  border-radius: 2px;
+}
+
+/* INFOS */
+.infos {
+  margin-top: 15px;
+  text-align: center;
+  color: white;
+  font-size: 1.1em;
+}
+
+.tour {
+  background: #3b1f00;
+  border: 2px solid #f5c842;
+  border-radius: 10px;
+  padding: 8px 20px;
+  color: #f5c842;
+  font-size: 1.2em;
+  margin-bottom: 10px;
+}
+
+/* BOUTON */
+.btn {
+  background: #f5c842;
+  color: #1a0a00;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 30px;
+  font-size: 1.1em;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 15px;
+  transition: background 0.2s;
+}
+
+.btn:hover {
+  background: #ffd966;
+}
+
+/* MESSAGE FIN */
+.fin {
+  display: none;
+  background: #3b1f00;
+  border: 3px solid #f5c842;
+  border-radius: 15px;
+  padding: 20px 40px;
+  text-align: center;
+  color: white;
+  margin-top: 15px;
+}
+
+.fin h2 {
+  color: #f5c842;
+  font-size: 1.8em;
+  margin-bottom: 10px;
+}
