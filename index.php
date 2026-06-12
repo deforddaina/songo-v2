@@ -63,12 +63,11 @@
   <div class="choix-role" id="choix-role">
     <h2>Choisis ton rôle</h2>
     <div class="choix-boutons">
-      <button class="btn-role" onclick="choisirRole('north')">
-        ⬆ NORD
+      <button  onclick="choisir('nord')">Nord
       </button>
-      <button class="btn-role" onclick="choisirRole('south')">
-        ⬇ SUD
+      <button onclick="choisir('sud')">Sud
       </button>
+      <p id="resultat"></p>
     </div>
     <p style="color:white; font-size:0.9em">
       Chaque joueur choisit son rôle sur son propre navigateur
